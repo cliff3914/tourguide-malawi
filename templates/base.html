@@ -1,0 +1,162 @@
+{% load static %}
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{% block title %}TourGuide Malawi{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'styles.css' %}?v=5">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<header class="nav">
+  <div class="container nav__inner">
+    <a href="{% url 'home' %}" class="brand">
+      ◈ TourGuide <strong>Malawi</strong>
+    </a>
+    
+    <button class="mobile-menu-btn" style="display: none;" onclick="document.getElementById('navLinks').classList.toggle('active')">
+      ☰
+    </button>
+
+    <nav class="nav__links" id="navLinks">
+      <a href="{% url 'home' %}">{% trans "Home" %}</a>
+      <a href="{% url 'car_rentals' %}">Car Rentals</a>
+      <a href="{% url 'search' %}">{% trans "Search" %}</a>
+
+      {% if user.is_authenticated %}
+        <a href="{% url 'my_bookings' %}">{% trans "My Bookings" %}</a>
+        <a href="{% url 'dashboard' %}">{% trans "Dashboard" %}</a>
+        
+        <!-- PROFILE LINK WITH BRIGHT YELLOW STYLE -->
+        <a href="{% url 'profile' %}" style="color: yellow; font-weight: bold;">👤 Profile</a> 
+
+        {% if user.is_staff %}
+          <a href="{% url 'admin_analytics' %}" style="color: #10b981; font-weight: bold;">📊 Analytics</a>
+        {% endif %}
+
+        <form method="post" action="{% url 'logout' %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" style="background:none; border:none; color: #ef4444; cursor:pointer; font-family:'Outfit', sans-serif; font-size:0.95rem; font-weight:500; margin-left:1.5rem; opacity:0.8;">
+            Logout
+          </button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}" style="margin-left: 1.5rem;">Login</a>
+        <a href="{% url 'register' %}" class="btn btn--primary btn--sm" style="margin-left: 1rem;">Sign up</a>
+      {% endif %}
+
+      <select class="lang-selector">
+        <option value="en">🇬🇧 EN</option>
+        <option value="fr">🇫🇷 FR</option>
+        <option value="ny">🇲🇼 NY</option>
+      </select>
+    </nav>
+  </div>
+</header>
+
+{% if messages %}
+<div class="toast-container" id="toast-container">
+  {% for message in messages %}
+    <div class="toast {% if message.tags %}{{ message.tags }}{% else %}info{% endif %}">
+      <span style="font-size: 1.2rem;">
+        {% if message.tags == 'success' %}✅{% elif message.tags == 'error' %}❌{% else %}ℹ️{% endif %}
+      </span>
+      <span>{{ message }}</span>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="mega-footer">
+  <div class="container">
+    <div class="footer-top">
+      <p style="font-size: 1.5rem; font-style: italic; color: #fff;">Explore the world with TourGuide</p>
+      <div style="margin-top: 1rem;">
+        <span style="font-size: 1.2rem; font-weight: bold; border-bottom: 2px solid #fff;">Excellent</span>
+        <span style="color: #10b981; font-size: 1.2rem;"> ★★★★★</span>
+      </div>
+    </div>
+
+    <div class="footer-grid">
+      <div>
+        <h4 class="footer-title">RESOURCES</h4>
+        <ul class="footer-links">
+          <li><a href="{% url 'about' %}">Why TourGuide</a></li>
+          <li><a href="{% url 'faqs' %}">FAQs</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-title">HELPFUL LINKS</h4>
+        <ul class="footer-links">
+          <li><a href="{% url 'contact' %}">Contact us</a></li>
+          <li><a href="{% url 'privacy' %}">Privacy Policy</a></li>
+          <li><a href="{% url 'terms' %}">Terms & Conditions</a></li>
+          <li><a href="{% url 'travel_info' %}">Travel Info</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-title">PARTNER</h4>
+        <ul class="footer-links">
+          <li><a href="{% url 'join_guide' %}">Join as a Guide</a></li>
+          <li><a href="{% url 'join_guide' %}">Join as a Tour Operator</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-title">WAYS YOU CAN PAY</h4>
+        <div class="payment-icons" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem;">
+          <span style="background: #1e293b; border: 1px solid #334155; padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.75rem; font-weight: bold; color: #cbd5e1;">PayPal</span>
+          <span style="background: #1e293b; border: 1px solid #334155; padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.75rem; font-weight: bold; color: #cbd5e1;">Mastercard</span>
+          <span style="background: #1e293b; border: 1px solid #334155; padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.75rem; font-weight: bold; color: #cbd5e1;">VISA</span>
+        </div>
+        <h4 class="footer-title">THEME</h4>
+        <button style="background:none; border:none; color:#94a3b8; font-size: 1.5rem; cursor: pointer;">☀️</button>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="social-icons">
+        <a href="#">f</a>
+        <a href="#">📷</a>
+        <a href="#">𝕏</a>
+        <a href="#">in</a>
+        <a href="#">p</a>
+      </div>
+      <p style="color: #64748b; margin-top: 2rem;">Made with ❤️ by Travellers</p>
+      <p style="color: #64748b; font-size: 0.85rem;">© {% now "Y" %} TourGuide Malawi. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const toasts = document.querySelectorAll('.toast');
+    toasts.forEach(toast => {
+      setTimeout(() => {
+        toast.classList.add('hiding');
+        setTimeout(() => { toast.remove(); }, 400);
+      }, 4000);
+    });
+  });
+</script>
+
+<a href="https://wa.me/265888799632?text=Hello%20TourGuide%20Malawi,%20I%20need%20help%20with%20my%20booking." 
+   target="_blank" 
+   style="position: fixed; bottom: 30px; right: 30px; background: #25D366; color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; box-shadow: 0 4px 10px rgba(0,0,0,0.3); z-index: 1000; text-decoration: none; transition: transform 0.3s;" 
+   onmouseover="this.style.transform='scale(1.1)'" 
+   onmouseout="this.style.transform='scale(1)'"
+   title="Chat with us on WhatsApp">
+  💬
+</a>
+
+</body>
+</html>

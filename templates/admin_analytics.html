@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Admin Analytics · TourGuide Malawi{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 3rem; background: var(--bg-main); min-height: 80vh;">
+  <div class="container">
+    
+    <div style="margin-bottom: 3rem;">
+      <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">📊 Platform Analytics</h1>
+      <p style="color: var(--text-muted);">Welcome back, Admin. Here is how TourGuide Malawi is performing.</p>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 4rem;">
+      
+      <!-- Revenue -->
+      <div style="background: #1e293b; border: 1px solid #334155; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
+        <h3 style="color: #94a3b8; font-size: 1rem; margin-bottom: 0.5rem; text-transform: uppercase;">Total Revenue</h3>
+        <div style="font-size: 2.5rem; font-weight: bold; color: #10b981;">
+          MWK {{ total_revenue|floatformat:2 }}
+        </div>
+        <p style="color: #64748b; font-size: 0.85rem; margin-top: 0.5rem;">From paid bookings only</p>
+      </div>
+
+      <!-- Bookings -->
+      <div style="background: #1e293b; border: 1px solid #334155; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
+        <h3 style="color: #94a3b8; font-size: 1rem; margin-bottom: 0.5rem; text-transform: uppercase;">Total Bookings</h3>
+        <div style="font-size: 2.5rem; font-weight: bold; color: #f59e0b;">
+          {{ total_bookings }}
+        </div>
+        <p style="color: #64748b; font-size: 0.85rem; margin-top: 0.5rem;">Excluding cancelled trips</p>
+      </div>
+
+      <!-- Users -->
+      <div style="background: #1e293b; border: 1px solid #334155; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
+        <h3 style="color: #94a3b8; font-size: 1rem; margin-bottom: 0.5rem; text-transform: uppercase;">Registered Users</h3>
+        <div style="font-size: 2.5rem; font-weight: bold; color: #60a5fa;">
+          {{ total_users }}
+        </div>
+        <p style="color: #64748b; font-size: 0.85rem; margin-top: 0.5rem;">Total accounts created</p>
+      </div>
+
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;">
+      
+      <!-- POPULAR DESTINATIONS -->
+      <div>
+        <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem;">🔥 Most Booked Destinations</h2>
+        <div style="background: #1e293b; border: 1px solid #334155; border-radius: 12px; overflow: hidden;">
+          <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead style="background: #0f172a; border-bottom: 1px solid #334155;">
+              <tr>
+                <th style="padding: 1rem; color: #94a3b8;">Destination</th>
+                <th style="padding: 1rem; color: #94a3b8; text-align: right;">Bookings</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for dest in popular_destinations %}
+              <tr style="border-bottom: 1px solid #334155;">
+                <td style="padding: 1rem; font-weight: 500;">
+                  <a href="{% url 'destination_detail' dest.slug %}" style="color: #fff; text-decoration: none;">{{ dest.name }}</a>
+                </td>
+                <td style="padding: 1rem; text-align: right; color: #f59e0b; font-weight: bold;">{{ dest.booking_count }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="2" style="padding: 1rem; text-align: center; color: #94a3b8;">No bookings yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TOP LODGES -->
+      <div>
+        <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem;">🏨 Most Popular Lodges</h2>
+        <div style="background: #1e293b; border: 1px solid #334155; border-radius: 12px; overflow: hidden;">
+          <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead style="background: #0f172a; border-bottom: 1px solid #334155;">
+              <tr>
+                <th style="padding: 1rem; color: #94a3b8;">Lodge</th>
+                <th style="padding: 1rem; color: #94a3b8; text-align: right;">Location</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for lodge in top_lodges %}
+              <tr style="border-bottom: 1px solid #334155;">
+                <td style="padding: 1rem; font-weight: 500;">{{ lodge.name }}</td>
+                <td style="padding: 1rem; text-align: right; color: #94a3b8;">{{ lodge.destination.name }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="2" style="padding: 1rem; text-align: center; color: #94a3b8;">No lodges listed.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+{% endblock %}

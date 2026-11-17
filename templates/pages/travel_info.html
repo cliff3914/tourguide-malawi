@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Travel Info · TourGuide Malawi{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 5rem; background: var(--bg-main); min-height: 80vh;">
+  <div class="container" style="max-width: 900px;">
+    
+    <div style="text-align: center; margin-bottom: 4rem;">
+      <h1 style="font-size: 3rem; margin-bottom: 1rem;">✈️ Essential Travel Info</h1>
+      <p style="color: var(--text-muted); font-size: 1.1rem;">Everything you need to know before visiting the Warm Heart of Africa.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+      
+      <!-- Visas -->
+      <div style="background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 2rem;">
+        <div style="font-size: 2.5rem; margin-bottom: 1rem;">🛂</div>
+        <h3 style="color: #fff; margin-bottom: 1rem;">Visas & Entry</h3>
+        <p style="color: #94a3b8; line-height: 1.6; font-size: 0.95rem;">
+          Most visitors from the EU, UK, USA, and many African nations can obtain a visa on arrival. However, it is highly recommended to apply for an <strong>e-Visa</strong> online before you travel to avoid long queues. Ensure your passport is valid for at least 6 months.
+        </p>
+      </div>
+
+      <!-- Health -->
+      <div style="background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 2rem;">
+        <div style="font-size: 2.5rem; margin-bottom: 1rem;">💉</div>
+        <h3 style="color: #fff; margin-bottom: 1rem;">Health & Vaccinations</h3>
+        <p style="color: #94a3b8; line-height: 1.6; font-size: 0.95rem;">
+          A <strong>Yellow Fever</strong> certificate is required if you are arriving from a country with a risk of yellow fever transmission. Anti-malaria tablets are strongly recommended, especially if you are visiting national parks or lakeside areas. Drink only bottled or filtered water.
+        </p>
+      </div>
+
+      <!-- Currency -->
+      <div style="background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 2rem;">
+        <div style="font-size: 2.5rem; margin-bottom: 1rem;">💵</div>
+        <h3 style="color: #fff; margin-bottom: 1rem;">Money & Currency</h3>
+        <p style="color: #94a3b8; line-height: 1.6; font-size: 0.95rem;">
+          The local currency is the <strong>Malawian Kwacha (MWK)</strong>. While USD is widely accepted for safaris and tourist lodges, you will need Kwacha for local markets, transport, and smaller restaurants. ATMs are available in major cities like Lilongwe and Blantyre.
+        </p>
+      </div>
+
+      <!-- Getting There -->
+      <div style="background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 2rem;">
+        <div style="font-size: 2.5rem; margin-bottom: 1rem;">✈️</div>
+        <h3 style="color: #fff; margin-bottom: 1rem;">Flights & Transport</h3>
+        <p style="color: #94a3b8; line-height: 1.6; font-size: 0.95rem;">
+          <strong>Kamuzu International Airport (LLW)</strong> in Lilongwe and <strong>Chileka International Airport (BLZ)</strong> in Blantyre are the main entry points. For getting around, we recommend renting a 4x4 vehicle (available on our Car Rentals page) or hiring a local driver.
+        </p>
+      </div>
+
+      <!-- Best Time -->
+      <div style="background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 2rem; grid-column: span 1;">
+        <div style="font-size: 2.5rem; margin-bottom: 1rem;">☀️</div>
+        <h3 style="color: #fff; margin-bottom: 1rem;">When to Visit</h3>
+        <p style="color: #94a3b8; line-height: 1.6; font-size: 0.95rem;">
+          The best time for wildlife viewing is the <strong>dry season (May to October)</strong>, as animals gather around water sources. For beach lovers, the <strong>wet season (November to April)</strong> brings lush green landscapes and fewer crowds.
+        </p>
+      </div>
+
+      <!-- Packing -->
+      <div style="background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 2rem;">
+        <div style="font-size: 2.5rem; margin-bottom: 1rem;">🎒</div>
+        <h3 style="color: #fff; margin-bottom: 1rem;">What to Pack</h3>
+        <p style="color: #94a3b8; line-height: 1.6; font-size: 0.95rem;">
+          Lightweight, neutral-colored clothing for safaris (avoid bright blue and black due to tsetse flies). A warm jacket for evening game drives and mountain hikes. Sunscreen, insect repellent, a good hat, and binoculars are essential!
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}

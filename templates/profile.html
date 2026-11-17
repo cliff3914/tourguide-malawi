@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}My Profile · TourGuide Malawi{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 5rem; min-height: 80vh; background: var(--bg-main);">
+  <div class="container" style="max-width: 600px;">
+    
+    <h1 style="font-size: 2.5rem; margin-bottom: 2rem;">👤 My Profile</h1>
+    
+    <div style="background: #1e293b; padding: 2rem; border-radius: 16px; border: 1px solid #334155; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5);">
+      
+      <!-- PROFILE AVATAR -->
+      <div style="text-align: center; margin-bottom: 2rem;">
+        {% if user.profile.avatar %}
+          <img src="{{ user.profile.avatar.url }}" alt="Avatar" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary);">
+        {% else %}
+          <div style="width: 120px; height: 120px; border-radius: 50%; background: #0b1120; display: flex; align-items: center; justify-content: center; font-size: 3rem; border: 3px solid var(--primary); margin: 0 auto;">
+            👤
+          </div>
+        {% endif %}
+        <h2 style="margin-top: 1rem; font-size: 1.5rem;">{{ user.username }}</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">{{ user.email }}</p>
+      </div>
+
+      <!-- UPDATE FORM (Notice the enctype!) -->
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <!-- DISPLAY ERRORS IF ANY -->
+        {% if u_form.errors or p_form.errors %}
+          <div style="background: #7f1d1d; color: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+            <strong>Please fix the errors below:</strong>
+            {{ u_form.errors }}
+            {{ p_form.errors }}
+          </div>
+        {% endif %}
+        
+        <h3 style="font-size: 1.2rem; margin-bottom: 1rem; border-bottom: 1px solid #334155; padding-bottom: 0.5rem;">Personal Details</h3>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div>
+            <label>First Name</label>
+            {{ u_form.first_name }}
+          </div>
+          <div>
+            <label>Last Name</label>
+            {{ u_form.last_name }}
+          </div>
+        </div>
+
+        <label>Email Address</label>
+        {{ u_form.email }}
+
+        <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid #334155; padding-bottom: 0.5rem;">Profile Settings</h3>
+
+        <label>Phone Number</label>
+        {{ p_form.phone_number }}
+
+        <label>Profile Picture</label>
+        <div style="background: #0b1120; padding: 1rem; border-radius: 8px; border: 1px dashed #334155; margin-bottom: 1rem;">
+          {{ p_form.avatar }}
+          <p style="color: var(--text-muted); font-size: 0.8rem; margin: 0.5rem 0 0 0;">Upload a square image for best results.</p>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--block" style="margin-top: 1.5rem; padding: 1rem;">Save Changes</button>
+      </form>
+
+      <div style="text-align: center; margin-top: 1.5rem; border-top: 1px solid #334155; padding-top: 1.5rem;">
+        <a href="{% url 'password_reset' %}" style="color: var(--text-muted); font-size: 0.9rem;">Change my password instead</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CSS to make the file input look modern -->
+<style>
+  .custom-file-input {
+    width: 100%;
+    color: #cbd5e1;
+    padding: 0.5rem;
+    background: transparent;
+    border: none;
+  }
+  .custom-file-input::file-selector-button {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid #334155;
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-right: 1rem;
+    transition: all 0.2s;
+    font-weight: 500;
+    font-family: 'Outfit', sans-serif;
+  }
+  .custom-file-input::file-selector-button:hover {
+    background: #334155;
+  }
+</style>
+{% endblock %}

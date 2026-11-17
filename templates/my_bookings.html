@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 3rem;">
+  <div class="container">
+    <h1 style="font-family:'Playfair Display'; font-size:2.5rem;">My Bookings</h1>
+    <p style="color:#9ca3af;">Manage your upcoming trips and reservations.</p>
+    
+    <div style="margin-top:2rem;">
+      {% for booking in bookings %}
+        <div style="background:#1f2937; padding:1.5rem; border-radius:12px; margin-bottom:1rem; border-left: 4px solid {% if booking.status == 'cancelled' %}#ef4444{% else %}#f59e0b{% endif %};">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div>
+              <h3 style="margin-top:0; margin-bottom:0.5rem;">{{ booking.room_type.hostel.name }} — {{ booking.room_type.name }}</h3>
+              <p style="color:#9ca3af; margin-bottom:0.5rem;">
+                📍 {{ booking.room_type.hostel.destination.name }} <br>
+                📅 {{ booking.check_in|date:"M d, Y" }} → {{ booking.check_out|date:"M d, Y" }} ({{ booking.check_out|timeuntil:booking.check_in }})
+              </p>
+              <p style="margin-bottom:0.5rem;">
+                👥 {{ booking.guests }} guest{{ booking.guests|pluralize }} · 
+                <strong>Total: MWK {{ booking.total_price|floatformat:2 }}</strong>
+              </p>
+              {% if booking.special_requests %}
+                <p style="color:#9ca3af; font-size:0.9rem;">📝 {{ booking.special_requests }}</p>
+              {% endif %}
+            </div>
+            <div style="text-align:right;">
+              <span style="display:inline-block; padding:0.4rem 1rem; border-radius:20px; font-size:0.8rem; font-weight:bold; 
+                background: {% if booking.status == 'confirmed' %}#065f46{% elif booking.status == 'cancelled' %}#7f1d1d{% else %}#78350f{% endif %};">
+                {{ booking.get_status_display }}
+              </span>
+              <br><br>
+              {% if booking.status == 'pending' or booking.status == 'confirmed' %}
+                <a href="{% url 'cancel_booking' booking.id %}" style="color:#ef4444; font-size:0.9rem; text-decoration:none;" onclick="return confirm('Are you sure you want to cancel this booking?');">Cancel Booking</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div style="background:#1f2937; padding:2rem; border-radius:12px; text-align:center;">
+          <h3>You have no bookings yet.</h3>
+          <p style="color:#9ca3af;">Start exploring destinations to book your next trip!</p>
+          <a href="{% url 'home' %}" class="btn btn--primary" style="margin-top:1rem;">Find a destination</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

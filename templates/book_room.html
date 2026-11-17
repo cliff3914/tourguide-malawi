@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Book {{ room.name }}{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 3rem;">
+  <div class="container" style="max-width: 800px;">
+    <a href="{% url 'destination_detail' room.hostel.destination.slug %}" style="color:#f59e0b; text-decoration:none;">← Back to {{ room.hostel.destination.name }}</a>
+
+    <h1 style="font-family:'Playfair Display'; font-size:2.5rem; margin-top:1rem;">Book {{ room.name }}</h1>
+    <p style="color:#9ca3af; font-size:1.1rem;">📍 {{ room.hostel.name }} · {{ room.hostel.destination.name }}</p>
+    
+    <div style="background:#1f2937; padding:2rem; border-radius:12px; margin-top:1.5rem;">
+      <h2 style="margin-top:0;">Reservation Details</h2>
+      <p><strong>MWK {{ room.price_per_night }}</strong> / night · Sleeps up to {{ room.capacity }} guests</p>
+      
+      <form method="post">
+        {% csrf_token %}
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:1.5rem;">
+          <div>
+            <label>Check-in Date</label>
+            <input type="date" name="check_in" required min="{% now 'Y-m-d' %}">
+          </div>
+          <div>
+            <label>Check-out Date</label>
+            <input type="date" name="check_out" required min="{% now 'Y-m-d' %}">
+          </div>
+        </div>
+        
+        <label>Number of Guests</label>
+        <input type="number" name="guests" min="1" max="{{ room.capacity }}" value="1" required>
+
+        <label>Special Requests (Optional)</label>
+        <textarea name="special_requests" rows="3" placeholder="e.g. Late check-in, vegetarian meals..."></textarea>
+        
+        <button type="submit" class="btn btn--primary btn--block" style="margin-top:2rem;">
+          Confirm Booking
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

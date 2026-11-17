@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Car Rentals · TourGuide Malawi{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 3rem; min-height: 80vh;">
+  <div class="container">
+    <div style="text-align: center; margin-bottom: 3rem;">
+      <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">🚗 Car Rentals in Malawi</h1>
+      <p style="color: var(--text-muted);">Explore Malawi at your own pace with our trusted rental partners.</p>
+    </div>
+
+    <div class="cards">
+      {% for car in cars %}
+        <div class="card">
+          {% if car.image_url %}
+            <img src="{{ car.image_url }}" alt="{{ car.name }}">
+          {% else %}
+            <div style="height: 200px; background: #334155; display: flex; align-items: center; justify-content: center; color: #94a3b8;">No Image</div>
+          {% endif %}
+          
+          <div class="card__content">
+            <h3 class="card__title">{{ car.name }}</h3>
+            <p class="card__desc">
+              {{ car.get_car_type_display }} · {{ car.transmission }} · {{ car.seats }} Seats
+            </p>
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed #334155; padding-top: 1rem; margin-top: auto;">
+              <div>
+                <span style="font-size: 1.2rem; font-weight: bold; color: var(--primary);">MWK {{ car.price_per_day }}</span>
+                <span style="color: var(--text-muted); font-size: 0.8rem;">/day</span>
+              </div>
+              <a href="{% url 'book_car' car.id %}" class="btn btn--primary btn--sm">Book Now</a>
+            </div>
+            <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 1rem; margin-bottom: 0;">📍 Available in: {{ car.location }}</p>
+          </div>
+        </div>
+      {% empty %}
+        <p style="color: var(--text-muted);">No cars available at the moment.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

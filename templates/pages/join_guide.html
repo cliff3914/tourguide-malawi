@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Join as a Guide · TourGuide Malawi{% endblock %}
+{% block content %}
+<section class="section" style="padding-top: 5rem; min-height: 70vh;">
+  <div class="container" style="max-width: 600px; text-align: center;">
+    <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">Become a Tour Guide</h1>
+    <p style="color: var(--text-muted); margin-bottom: 2rem;">Are you a local expert in Malawi's wildlife, culture, or history? Partner with us to offer your tours to travelers worldwide.</p>
+    <a href="{% url 'contact' %}" class="btn btn--primary">Contact Us to Apply</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard · TourGuide Malawi{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 3rem; background: var(--bg-main); min-height: 80vh;">
+  <div class="container">
+    
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3rem; border-bottom: 1px solid #334155; padding-bottom: 1rem;">
+      <div>
+        <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">👋 Hello, {{ user.username }}</h1>
+        <p style="color: var(--text-muted); margin: 0;">Manage your trips, saved places, and reviews.</p>
+      </div>
+      <a href="{% url 'edit_preferences' %}" class="btn btn--primary">⚙️ Edit Preferences</a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr; gap: 4rem;">
+      
+      <!-- ========================================== -->
+      <!-- LODGE BOOKINGS SECTION                     -->
+      <!-- ========================================== -->
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+          <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">🧳 My Upcoming Trips</h2>
+          {% if bookings %}
+            <button onclick="window.print()" class="btn btn--primary no-print">🖨️ Print Itinerary</button>
+          {% endif %}
+        </div>
+        
+        {% if bookings %}
+          <div style="display: grid; gap: 1rem;">
+            {% for booking in bookings %}
+              <div class="booking-card" style="background: #1e293b; border: 1px solid #334155; padding: 1.5rem; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                  <h3 style="margin: 0 0 0.5rem 0; font-size: 1.2rem;">{{ booking.room_type.hostel.name }} — {{ booking.room_type.name }}</h3>
+                  <p style="color: #94a3b8; margin: 0 0 0.5rem 0; font-size: 0.9rem;">
+                    📍 {{ booking.room_type.hostel.destination.name }} <br>
+                    📅 {{ booking.check_in|date:"M d, Y" }} → {{ booking.check_out|date:"M d, Y" }} · {{ booking.guests }} guest{{ booking.guests|pluralize }}
+                  </p>
+                  <strong style="color: #f59e0b;">Total: MWK {{ booking.total_price|floatformat:2 }}</strong>
+                </div>
+                <div style="text-align: right;" class="no-print">
+                  
+                  <!-- STATUS BADGE -->
+                  <span style="display: inline-block; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; font-weight: bold; background: {% if booking.is_paid %}#065f46{% elif booking.status == 'cancelled' %}#7f1d1d{% else %}#78350f{% endif %}; margin-bottom: 0.5rem;">
+                    {% if booking.is_paid %}Paid & Confirmed{% else %}{{ booking.get_status_display }}{% endif %}
+                  </span>
+
+                  <!-- PAYMENT BUTTON -->
+                  {% if not booking.is_paid and booking.status != 'cancelled' %}
+                    <div style="margin-top: 0.5rem; margin-bottom: 0.5rem;">
+                      <a href="{% url 'process_payment' booking.id %}" class="btn btn--primary btn--sm" style="background: #10b981; border-color: #10b981; color: white;">💳 Pay Now</a>
+                    </div>
+                  {% endif %}
+
+                  <!-- CANCEL BUTTON -->
+                  {% if booking.status != 'cancelled' and not booking.is_paid %}
+                    <br><a href="{% url 'cancel_booking' booking.id %}" style="color: #ef4444; font-size: 0.85rem; text-decoration: none;" onclick="return confirm('Cancel this booking?');">Cancel</a>
+                  {% endif %}
+
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div style="background: #1e293b; border: 1px dashed #334155; padding: 2rem; border-radius: 12px; text-align: center;">
+            <p style="color: #94a3b8;">You have no upcoming trips. <a href="{% url 'home' %}" style="color: #f59e0b;">Start exploring →</a></p>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- ========================================== -->
+      <!-- CAR BOOKINGS SECTION                       -->
+      <!-- ========================================== -->
+      <div>
+        <h2 style="font-size: 1.8rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">🚗 My Car Rentals</h2>
+        
+        {% if car_bookings %}
+          <div style="display: grid; gap: 1rem;">
+            {% for booking in car_bookings %}
+              <div class="booking-card" style="background: #1e293b; border: 1px solid #334155; padding: 1.5rem; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                  <h3 style="margin: 0 0 0.5rem 0; font-size: 1.2rem;">{{ booking.car.name }} <span style="font-size: 0.9rem; color: #f59e0b;">({{ booking.car.company_name }})</span></h3>
+                  <p style="color: #94a3b8; margin: 0 0 0.5rem 0; font-size: 0.9rem;">
+                    📅 {{ booking.pickup_date|date:"M d, Y" }} → {{ booking.return_date|date:"M d, Y" }}
+                  </p>
+                  <strong style="color: #f59e0b;">Total: MWK {{ booking.total_price|floatformat:2 }}</strong>
+                </div>
+                <div style="text-align: right;" class="no-print">
+                  
+                  <!-- STATUS BADGE -->
+                  <span style="display: inline-block; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; font-weight: bold; background: {% if booking.is_paid %}#065f46{% elif booking.status == 'cancelled' %}#7f1d1d{% else %}#78350f{% endif %}; margin-bottom: 0.5rem;">
+                    {% if booking.is_paid %}Paid & Confirmed{% else %}{{ booking.get_status_display }}{% endif %}
+                  </span>
+
+                  <!-- PAYMENT BUTTON -->
+                  {% if not booking.is_paid and booking.status != 'cancelled' %}
+                    <div style="margin-top: 0.5rem;">
+                      <a href="{% url 'process_car_payment' booking.id %}" class="btn btn--primary btn--sm" style="background: #10b981; border-color: #10b981; color: white;">💳 Pay Now</a>
+                    </div>
+                  {% endif %}
+
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div style="background: #1e293b; border: 1px dashed #334155; padding: 2rem; border-radius: 12px; text-align: center;">
+            <p style="color: #94a3b8;">You have no car rentals booked. <a href="{% url 'car_rentals' %}" style="color: #f59e0b;">Rent a car →</a></p>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- RECENTLY VIEWED SECTION -->
+      {% if recent_destinations %}
+      <div>
+        <h2 style="font-size: 1.8rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">👁️ Recently Viewed</h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem;">
+          {% for dest in recent_destinations %}
+            <a href="{% url 'destination_detail' dest.slug %}" style="background: #1e293b; border: 1px solid #334155; border-radius: 12px; overflow: hidden; text-decoration: none; color: white; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'">
+              {% if dest.image_url %}
+                <img src="{{ dest.image_url }}" alt="{{ dest.name }}" style="width: 100%; height: 120px; object-fit: cover;">
+              {% endif %}
+              <div style="padding: 1rem;">
+                <h3 style="margin: 0; font-size: 1.1rem;">{{ dest.name }}</h3>
+                <p style="color: #94a3b8; font-size: 0.85rem; margin-top: 0.3rem;">📍 {{ dest.region }}</p>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- ========================================== -->
+      <!-- FAVOURITES SECTION                         -->
+      <!-- ========================================== -->
+      <div>
+        <h2 style="font-size: 1.8rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">♥ Saved Destinations</h2>
+        {% if favourites %}
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem;">
+            {% for fav in favourites %}
+              <a href="{% url 'destination_detail' fav.destination.slug %}" style="background: #1e293b; border: 1px solid #334155; border-radius: 12px; overflow: hidden; text-decoration: none; color: white; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'">
+                {% if fav.destination.image_url %}
+                  <img src="{{ fav.destination.image_url }}" alt="{{ fav.destination.name }}" style="width: 100%; height: 120px; object-fit: cover;">
+                {% endif %}
+                <div style="padding: 1rem;">
+                  <h3 style="margin: 0; font-size: 1.1rem;">{{ fav.destination.name }}</h3>
+                  <p style="color: #94a3b8; font-size: 0.85rem; margin-top: 0.3rem;">📍 {{ fav.destination.region }}</p>
+                </div>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div style="background: #1e293b; border: 1px dashed #334155; padding: 2rem; border-radius: 12px; text-align: center;">
+            <p style="color: #94a3b8;">No saved destinations yet.</p>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- ========================================== -->
+      <!-- REVIEWS SECTION                            -->
+      <!-- ========================================== -->
+      <div>
+        <h2 style="font-size: 1.8rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">⭐ My Reviews</h2>
+        {% if reviews %}
+          <div style="display: grid; gap: 1rem;">
+            {% for review in reviews %}
+              <div style="background: #1e293b; border: 1px solid #334155; padding: 1.5rem; border-radius: 12px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                  <strong><a href="{% url 'destination_detail' review.destination.slug %}" style="color: #f59e0b;">{{ review.destination.name }}</a></strong>
+                  <span style="color: #f59e0b;">{{ review.rating }}★</span>
+                </div>
+                <p style="color: #cbd5e1; margin: 0;">{{ review.comment }}</p>
+                <small style="color: #64748b; display: block; margin-top: 0.8rem;">{{ review.created_at|date:"M d, Y" }}</small>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div style="background: #1e293b; border: 1px dashed #334155; padding: 2rem; border-radius: 12px; text-align: center;">
+            <p style="color: #94a3b8;">You haven't written any reviews yet.</p>
+          </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}

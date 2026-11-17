@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Book {{ car.name }}{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 3rem; min-height: 80vh;">
+  <div class="container" style="max-width: 600px;">
+    <a href="{% url 'car_rentals' %}" style="color: var(--primary); text-decoration: none;">← Back to cars</a>
+    
+    <div style="background: #1e293b; padding: 2rem; border-radius: 12px; border: 1px solid #334155; margin-top: 1.5rem;">
+      <h1 style="margin-top: 0; font-size: 1.8rem;">Book: {{ car.name }}</h1>
+      <p style="color: var(--text-muted); margin-bottom: 1.5rem;">{{ car.get_car_type_display }} · {{ car.transmission }} · {{ car.seats }} Seats</p>
+      
+      <div style="background: rgba(15, 23, 42, 0.6); padding: 1rem; border-radius: 8px; border: 1px solid #334155; margin-bottom: 2rem;">
+        <strong style="color: var(--primary);">MWK {{ car.price_per_day }}</strong> / day
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+          <div>
+            <label style="color: #cbd5e1; display: block; margin-bottom: 0.5rem;">Pickup Date</label>
+            <input type="date" name="pickup_date" required style="width: 100%; padding: 0.8rem; background: #0b1120; border: 1px solid #334155; border-radius: 8px; color: white;">
+          </div>
+          <div>
+            <label style="color: #cbd5e1; display: block; margin-bottom: 0.5rem;">Return Date</label>
+            <input type="date" name="return_date" required style="width: 100%; padding: 0.8rem; background: #0b1120; border: 1px solid #334155; border-radius: 8px; color: white;">
+          </div>
+        </div>
+        <button type="submit" class="btn btn--primary btn--block" style="padding: 1rem;">Confirm Car Booking</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+{% block title %}Search · TourGuide Malawi{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 3rem; background: var(--bg-main); min-height: 80vh;">
+  <div class="container">
+    
+    <!-- HEADER -->
+    <div style="text-align: center; margin-bottom: 3rem;">
+      <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">🔍 Search Malawi</h1>
+      <p style="color: var(--text-muted);">Find your next adventure, lodge, or experience.</p>
+    </div>
+
+    <!-- SEARCH FORM WITH FILTERS -->
+    <form method="get" action="{% url 'search' %}" style="background: #1e293b; padding: 2rem; border-radius: 16px; border: 1px solid #334155; margin-bottom: 3rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5);">
+      
+      <!-- Top Row: Search & Dropdowns -->
+      <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+        <div>
+          <label style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">Keyword</label>
+          <input type="text" name="q" value="{{ q }}" placeholder="e.g. wildlife, lake, lodge..." style="width: 100%; padding: 0.8rem; background: #0b1120; border: 1px solid #334155; border-radius: 8px; color: white;">
+        </div>
+        <div>
+          <label style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">Region</label>
+          <select name="region" style="width: 100%; padding: 0.8rem; background: #0b1120; border: 1px solid #334155; border-radius: 8px; color: white;">
+            <option value="">All Malawi</option>
+            <option value="Northern" {% if region == 'Northern' %}selected{% endif %}>Northern</option>
+            <option value="Central" {% if region == 'Central' %}selected{% endif %}>Central</option>
+            <option value="Southern" {% if region == 'Southern' %}selected{% endif %}>Southern</option>
+          </select>
+        </div>
+        <div>
+          <label style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">Budget</label>
+          <select name="budget" style="width: 100%; padding: 0.8rem; background: #0b1120; border: 1px solid #334155; border-radius: 8px; color: white;">
+            <option value="">Any</option>
+            <option value="low" {% if budget == 'low' %}selected{% endif %}>Budget</option>
+            <option value="mid" {% if budget == 'mid' %}selected{% endif %}>Mid-range</option>
+            <option value="high" {% if budget == 'high' %}selected{% endif %}>Luxury</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Price Slider & Amenities -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; border-top: 1px solid #334155; padding-top: 1.5rem;">
+        
+        <!-- Price Range Slider -->
+        <div>
+          <label style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 0.5rem; display: flex; justify-content: space-between;">
+            <span>Max Price per Night (MWK)</span>
+            <strong style="color: var(--primary);" id="price-display">
+              {% if max_price %}{{ max_price }}{% else %}Any{% endif %}
+            </strong>
+          </label>
+          <input type="range" name="max_price" min="0" max="400000" step="10000" 
+                 value="{% if max_price %}{{ max_price }}{% else %}400000{% endif %}" 
+                 style="width: 100%; accent-color: var(--primary);"
+                 oninput="document.getElementById('price-display').innerText = this.value == 400000 ? 'Any' : this.value">
+        </div>
+
+        <!-- Amenities Checkboxes -->
+        <div>
+          <label style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">Lodge Amenities</label>
+          <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+            <label style="display: flex; align-items: center; gap: 0.5rem; color: #cbd5e1; font-size: 0.9rem; cursor: pointer;">
+              <input type="checkbox" name="amenities" value="WiFi" {% if 'WiFi' in selected_amenities %}checked{% endif %} style="accent-color: var(--primary); width: 16px; height: 16px;">
+              WiFi
+            </label>
+            <label style="display: flex; align-items: center; gap: 0.5rem; color: #cbd5e1; font-size: 0.9rem; cursor: pointer;">
+              <input type="checkbox" name="amenities" value="Pool" {% if 'Pool' in selected_amenities %}checked{% endif %} style="accent-color: var(--primary); width: 16px; height: 16px;">
+              Pool
+            </label>
+            <label style="display: flex; align-items: center; gap: 0.5rem; color: #cbd5e1; font-size: 0.9rem; cursor: pointer;">
+              <input type="checkbox" name="amenities" value="Restaurant" {% if 'Restaurant' in selected_amenities %}checked{% endif %} style="accent-color: var(--primary); width: 16px; height: 16px;">
+              Restaurant
+            </label>
+            <label style="display: flex; align-items: center; gap: 0.5rem; color: #cbd5e1; font-size: 0.9rem; cursor: pointer;">
+              <input type="checkbox" name="amenities" value="Bar" {% if 'Bar' in selected_amenities %}checked{% endif %} style="accent-color: var(--primary); width: 16px; height: 16px;">
+              Bar
+            </label>
+          </div>
+        </div>
+
+      </div>
+      
+      <div style="display: flex; justify-content: flex-end; margin-top: 1.5rem;">
+        <button type="submit" class="btn btn--primary" style="width: auto; padding: 0.8rem 3rem;">Apply Filters</button>
+      </div>
+    </form>
+
+    <!-- RESULTS HEADER & MAP TOGGLE -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid #334155; padding-bottom: 1rem;">
+      <h2 style="font-size: 1.5rem; margin: 0;">
+        {% if q %}
+          Results for "{{ q }}"
+        {% else %}
+          All Destinations
+        {% endif %}
+        <span style="background: #f59e0b; color: #000; padding: 0.2rem 0.8rem; border-radius: 20px; font-weight: bold; font-size: 0.9rem; margin-left: 1rem;">
+          {{ results.count }} found
+        </span>
+      </h2>
+
+      <!-- MAP TOGGLE BUTTON -->
+      <button onclick="toggleView()" id="view-toggle-btn" class="btn btn--primary btn--sm" style="display: flex; align-items: center; gap: 0.5rem;">
+        🗺️ Show Map
+      </button>
+    </div>
+
+    <!-- MAP CONTAINER (Hidden by default) -->
+    <div id="search-map-container" style="display: none; height: 500px; width: 100%; border-radius: 12px; border: 1px solid #334155; margin-bottom: 2rem;">
+      <div id="search-map" style="height: 100%; width: 100%; border-radius: 12px;"></div>
+    </div>
+
+    <!-- RESULTS GRID -->
+    <div id="search-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2rem;">
+      {% for d in results %}
+        <a href="{% url 'destination_detail' d.slug %}" style="background: #1e293b; border: 1px solid #334155; border-radius: 12px; overflow: hidden; text-decoration: none; color: white; display: flex; flex-direction: column; transition: transform 0.2s, border-color 0.2s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.borderColor='#f59e0b'" onmouseout="this.style.transform='translateY(0)'; this.style.borderColor='#334155'">
+          
+          <!-- Image -->
+          {% if d.image_url %}
+            <img src="{{ d.image_url }}" alt="{{ d.name }}" style="width: 100%; height: 200px; object-fit: cover; display: block;">
+          {% elif d.image %}
+            <img src="{{ d.image.url }}" alt="{{ d.name }}" style="width: 100%; height: 200px; object-fit: cover; display: block;">
+          {% else %}
+            <div style="width: 100%; height: 200px; background: #0b1120; display: flex; align-items: center; justify-content: center; color: #94a3b8;">No Image</div>
+          {% endif %}
+          
+          <!-- Content -->
+          <div style="padding: 1.5rem; display: flex; flex-direction: column; flex: 1;">
+            <h3 style="margin: 0 0 0.5rem 0; font-size: 1.25rem;">{{ d.name }}</h3>
+            <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 1rem; flex: 1;">{{ d.description|truncatewords:15 }}</p>
+            
+            <!-- RATING & REVIEW COUNT BADGE -->
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed #334155; padding-top: 1rem; margin-top: auto;">
+              <div style="display: flex; align-items: center; gap: 0.3rem;">
+                <span style="color: #f59e0b; font-size: 1.1rem;">★</span>
+                <strong style="color: #fff; font-size: 1rem;">
+                  {% if d.average_rating > 0 %}{{ d.average_rating }}{% else %}New{% endif %}
+                </strong>
+                <span style="color: #94a3b8; font-size: 0.85rem;">
+                  ({{ d.reviews.count }} review{{ d.reviews.count|pluralize }})
+                </span>
+              </div>
+              <span style="font-size: 0.85rem; color: #94a3b8;">📍 {{ d.region }}</span>
+            </div>
+          </div>
+        </a>
+      {% empty %}
+        <!-- NO RESULTS STATE -->
+        <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 2rem; background: #1e293b; border-radius: 12px; border: 1px solid #334155;">
+          <h2 style="font-size: 2rem; margin-bottom: 1rem;">No destinations found 🧐</h2>
+          <p style="color: #94a3b8; margin-bottom: 1.5rem;">We couldn't find any places matching your search.</p>
+          <a href="{% url 'search' %}" class="btn btn--primary">Clear All Filters</a>
+        </div>
+      {% endfor %}
+    </div>
+    
+  </div>
+</section>
+
+<!-- LEAFLET MAP SCRIPT -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+  let searchMap = null;
+  let isMapView = false;
+
+  function toggleView() {
+    const grid = document.getElementById('search-grid');
+    const mapContainer = document.getElementById('search-map-container');
+    const btn = document.getElementById('view-toggle-btn');
+
+    if (isMapView) {
+      // Switch to Grid
+      grid.style.display = 'grid';
+      mapContainer.style.display = 'none';
+      btn.innerHTML = '🗺️ Show Map';
+      isMapView = false;
+    } else {
+      // Switch to Map
+      grid.style.display = 'none';
+      mapContainer.style.display = 'block';
+      btn.innerHTML = '📋 Show List';
+      isMapView = true;
+
+      if (!searchMap) {
+        searchMap = L.map('search-map').setView([-13.2543, 34.3015], 6); 
+        
+        // UPDATED: ESRI Clarity (Higher resolution) with maxNativeZoom set to 17 to prevent grey boxes
+        L.tileLayer('https://clarity.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri, Maxar',
+          maxZoom: 20,
+          maxNativeZoom: 17 
+        }).addTo(searchMap);
+
+        // Add a marker for each destination + a rough boundary polygon
+        {% for d in results %}
+          {% if d.latitude and d.longitude %}
+            
+            // 1. DRAW A ROUGH BOUNDARY POLYGON (Circle) around the destination
+            L.circle([{{ d.latitude }}, {{ d.longitude }}], {
+              color: '#f59e0b',
+              fillColor: '#f59e0b',
+              fillOpacity: 0.1,
+              radius: 5000
+            }).addTo(searchMap);
+
+            // 2. ADD THE MAIN DESTINATION MARKER
+            L.marker([{{ d.latitude }}, {{ d.longitude }}])
+              .addTo(searchMap)
+              .bindPopup(`
+                <div style="text-align: center; font-family: sans-serif;">
+                  <strong style="display: block; margin-bottom: 5px; font-size: 14px;">{{ d.name }}</strong>
+                  <span style="font-size: 12px; color: #555;">📍 {{ d.region }}</span><br>
+                  <a href="{% url 'destination_detail' d.slug %}" style="display: inline-block; margin-top: 8px; background: #f59e0b; color: #000; padding: 4px 8px; border-radius: 4px; text-decoration: none; font-weight: bold; font-size: 12px;">View Destination</a>
+                </div>
+              `);
+
+            // 3. ADD LODGE MARKERS (If any exist for this destination)
+            {% for h in d.hostels.all %}
+              {% if h.latitude and h.longitude %}
+                L.marker([{{ h.latitude }}, {{ h.longitude }}], {
+                  icon: L.divIcon({
+                    className: 'custom-lodge-icon',
+                    html: '<div style="background: #10b981; color: white; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 12px; border: 2px solid white;">🏨</div>',
+                    iconSize: [24, 24],
+                    iconAnchor: [12, 12]
+                  })
+                }).addTo(searchMap)
+                .bindPopup(`
+                  <div style="text-align: center; font-family: sans-serif; width: 200px;">
+                    {% if h.image_url %}
+                      <img src="{{ h.image_url }}" style="width: 100%; height: 100px; object-fit: cover; border-radius: 6px; margin-bottom: 8px;">
+                    {% endif %}
+                    <strong style="display: block; margin-bottom: 5px; font-size: 14px;">{{ h.name }}</strong>
+                    <span style="font-size: 12px; color: #555;">🏨 {{ h.get_type_display }}</span><br>
+                    <span style="font-size: 12px; color: #555;">MWK {{ h.price_per_night }} / night</span>
+                  </div>
+                `);
+              {% endif %}
+            {% endfor %}
+
+          {% endif %}
+        {% endfor %}
+      }
+      
+      setTimeout(() => { searchMap.invalidateSize(); }, 100);
+    }
+  }
+</script>
+{% endblock %}

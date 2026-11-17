@@ -1,0 +1,356 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}Plan Your Trip · TourGuide Malawi{% endblock %}
+
+{% block content %}
+<section class="section" style="background: linear-gradient(rgba(11, 17, 32, 0.7), rgba(11, 17, 32, 0.9)), url('https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=1920&q=80') center/cover; min-height: 90vh; display: flex; align-items: center; justify-content: center; padding: 4rem 1rem;">
+  
+  <!-- WIZARD CARD -->
+  <div style="background: var(--bg-card); width: 100%; max-width: 650px; border-radius: 16px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); border: 1px solid var(--border-color);">
+    
+    <!-- ORANGE HEADER -->
+    <div style="background: var(--primary); padding: 1.5rem; text-align: center;">
+      <h1 style="margin: 0; color: #000; font-size: 2rem; font-family: 'Outfit', sans-serif; font-weight: 700;">Plan My Trip!</h1>
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div style="display: flex; justify-content: space-between; padding: 2rem 3rem 0 3rem; position: relative;">
+      <div style="position: absolute; top: 3rem; left: 4rem; right: 4rem; height: 2px; background: var(--border-color); z-index: 1;"></div>
+      
+      <div style="z-index: 2; text-align: center;">
+        <div id="circle-1" style="width: 35px; height: 35px; border-radius: 50%; background: #3b82f6; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; margin: 0 auto 0.5rem auto; border: 3px solid var(--bg-card);">1</div>
+        <span style="font-size: 0.8rem; color: var(--text-muted);">Details</span>
+      </div>
+      
+      <div style="z-index: 2; text-align: center;">
+        <div id="circle-2" style="width: 35px; height: 35px; border-radius: 50%; background: var(--border-color); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; margin: 0 auto 0.5rem auto; border: 3px solid var(--bg-card);">2</div>
+        <span style="font-size: 0.8rem; color: var(--text-muted);">Interests</span>
+      </div>
+
+      <div style="z-index: 2; text-align: center;">
+        <div id="circle-3" style="width: 35px; height: 35px; border-radius: 50%; background: var(--border-color); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; margin: 0 auto 0.5rem auto; border: 3px solid var(--bg-card);">3</div>
+        <span style="font-size: 0.8rem; color: var(--text-muted);">Confirm</span>
+      </div>
+    </div>
+
+    <!-- FORM START -->
+    <form method="get" action="{% url 'search' %}" id="tripForm" style="padding: 2rem 3rem 3rem 3rem;">
+      
+      <!-- ================= STEP 1 ================= -->
+      <div id="step-1" class="wizard-step">
+        <h3 style="font-size: 1.5rem; margin-bottom: 1.5rem; color: #fff;">1. Trip Details</h3>
+        
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+          <label style="color: #cbd5e1;">I am travelling to</label>
+          <select name="destination_slug" style="width: 100%; padding: 0.8rem; background: #0b1120; border: 1px solid var(--border-color); border-radius: 8px; color: white;">
+            <option value="">Anywhere in Malawi</option>
+            {% for dest in destinations %}
+              <option value="{{ dest.slug }}">{{ dest.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+          <div>
+            <label style="color: #cbd5e1;">Start Date</label>
+            <input type="date" name="check_in" id="check_in" style="width: 100%; padding: 0.8rem; background: #0b1120; border: 1px solid var(--border-color); border-radius: 8px; color: white;" required>
+          </div>
+          <div>
+            <label style="color: #cbd5e1;">End Date</label>
+            <input type="date" name="check_out" id="check_out" style="width: 100%; padding: 0.8rem; background: #0b1120; border: 1px solid var(--border-color); border-radius: 8px; color: white;" required>
+          </div>
+        </div>
+
+        <!-- TIMINGS SECTION -->
+        <div style="margin-bottom: 1.5rem;">
+          <label style="color: #cbd5e1; margin-bottom: 0.5rem; display: block;">Arrival</label>
+          <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <select id="arr_hour" style="padding: 0.6rem; background: #0b1120; border: 1px solid var(--border-color); border-radius: 8px; color: white; width: 80px;">
+              <option>10</option><option>11</option><option>12</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option>
+            </select>
+            <span style="color:white;">:</span>
+            <select id="arr_min" style="padding: 0.6rem; background: #0b1120; border: 1px solid var(--border-color); border-radius: 8px; color: white; width: 80px;">
+              <option>00</option><option>15</option><option>30</option><option>45</option>
+            </select>
+            <div style="display: flex; background: #0b1120; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden;">
+              <button type="button" class="time-btn active" onclick="setTime('arr', 'AM')" style="padding: 0.6rem 1rem; border: none; background: var(--primary); color: #000; font-weight: bold;">☀️ AM</button>
+              <button type="button" class="time-btn" onclick="setTime('arr', 'PM')" style="padding: 0.6rem 1rem; border: none; background: transparent; color: #fff;">🌙 PM</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+          <label style="color: #cbd5e1; margin-bottom: 0.5rem; display: block;">Departure</label>
+          <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <select id="dep_hour" style="padding: 0.6rem; background: #0b1120; border: 1px solid var(--border-color); border-radius: 8px; color: white; width: 80px;">
+               <option>10</option><option>11</option><option>12</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option>
+            </select>
+            <span style="color:white;">:</span>
+            <select id="dep_min" style="padding: 0.6rem; background: #0b1120; border: 1px solid var(--border-color); border-radius: 8px; color: white; width: 80px;">
+              <option>00</option><option>15</option><option>30</option><option>45</option>
+            </select>
+            <div style="display: flex; background: #0b1120; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden;">
+              <button type="button" class="time-btn active" onclick="setTime('dep', 'AM')" style="padding: 0.6rem 1rem; border: none; background: var(--primary); color: #000; font-weight: bold;">☀️ AM</button>
+              <button type="button" class="time-btn" onclick="setTime('dep', 'PM')" style="padding: 0.6rem 1rem; border: none; background: transparent; color: #fff;">🌙 PM</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+          <input type="checkbox" id="notSureTiming" onchange="toggleTimings()" style="width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer;">
+          <label for="notSureTiming" style="color: #cbd5e1; cursor: pointer; margin: 0;">Not yet sure about my timings</label>
+        </div>
+
+        <!-- GUEST COUNTERS -->
+        <div style="margin-bottom: 1.5rem;">
+          <label style="color: #cbd5e1; margin-bottom: 0.5rem; display: block;">Adult</label>
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <button type="button" onclick="updateCount('adult', -1)" style="width: 35px; height: 35px; border-radius: 50%; border: 1px solid var(--border-color); background: transparent; color: #fff; cursor: pointer; font-size: 1.2rem;">-</button>
+            <span id="adult-count" style="font-size: 1.2rem; font-weight: bold; width: 20px; text-align: center;">1</span>
+            <button type="button" onclick="updateCount('adult', 1)" style="width: 35px; height: 35px; border-radius: 50%; border: 1px solid var(--primary); background: transparent; color: var(--primary); cursor: pointer; font-size: 1.2rem;">+</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+          <label style="color: #cbd5e1; margin-bottom: 0.5rem; display: block;">Child (2-12y)</label>
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <button type="button" onclick="updateCount('child', -1)" style="width: 35px; height: 35px; border-radius: 50%; border: 1px solid var(--border-color); background: transparent; color: #fff; cursor: pointer; font-size: 1.2rem;">-</button>
+            <span id="child-count" style="font-size: 1.2rem; font-weight: bold; width: 20px; text-align: center;">0</span>
+            <button type="button" onclick="updateCount('child', 1)" style="width: 35px; height: 35px; border-radius: 50%; border: 1px solid var(--primary); background: transparent; color: var(--primary); cursor: pointer; font-size: 1.2rem;">+</button>
+          </div>
+        </div>
+        
+        <input type="hidden" name="guests" id="total-guests" value="1">
+
+        <div style="margin-bottom: 1.5rem;">
+          <label style="color: #cbd5e1;">I need a guide who speaks</label>
+          <select name="guide_language" style="width: 100%; padding: 0.8rem; background: #0b1120; border: 1px solid var(--border-color); border-radius: 8px; color: white;">
+            <option value="English">English</option>
+            <option value="French">French</option>
+            <option value="Chichewa">Chichewa</option>
+          </select>
+        </div>
+
+        <!-- ASSISTANCE SECTION -->
+        <div style="margin-bottom: 1.5rem;">
+          <label style="color: #cbd5e1; margin-bottom: 0.5rem; display: block;">I need assistance with</label>
+          <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+            <label class="assist-box" style="flex: 1; text-align: center; padding: 1rem; background: #0b1120; border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: all 0.2s;">
+              <input type="checkbox" name="assistance" value="transportation" style="display: none;" onchange="toggleAssist(this)">
+              <span style="color: #cbd5e1;">Transportation</span>
+            </label>
+
+            <label class="assist-box" style="flex: 1; text-align: center; padding: 1rem; background: #0b1120; border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: all 0.2s;">
+              <input type="checkbox" name="assistance" value="accommodation" id="accommodation-checkbox" style="display: none;" onchange="toggleAssist(this)">
+              <span style="color: #cbd5e1;">Accommodation</span>
+            </label>
+          </div>
+
+          <!-- NEW: ACCOMMODATION TIER OPTIONS (Hidden by default) -->
+          <div id="accommodation-tiers" style="display: none; background: rgba(15, 23, 42, 0.5); padding: 1.5rem; border-radius: 8px; border: 1px dashed var(--border-color); margin-top: 1rem;">
+            <label style="color: #cbd5e1; margin-bottom: 1rem; display: block;">Select your preferred tier:</label>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <!-- Budget -->
+              <label class="tier-box" style="text-align: center; padding: 1rem; background: #0b1120; border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: all 0.2s;">
+                <input type="radio" name="accommodation_tier" value="budget" style="display: none;" onchange="toggleTier(this)">
+                <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">🏠</div>
+                <span style="color: #cbd5e1; font-size: 0.9rem;">Budget</span>
+              </label>
+
+              <!-- Standard -->
+              <label class="tier-box" style="text-align: center; padding: 1rem; background: #0b1120; border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: all 0.2s;">
+                <input type="radio" name="accommodation_tier" value="standard" style="display: none;" onchange="toggleTier(this)">
+                <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">⭐</div>
+                <span style="color: #cbd5e1; font-size: 0.9rem;">Standard</span>
+              </label>
+
+              <!-- Premium -->
+              <label class="tier-box" style="text-align: center; padding: 1rem; background: #0b1120; border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: all 0.2s;">
+                <input type="radio" name="accommodation_tier" value="premium" style="display: none;" onchange="toggleTier(this)">
+                <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">✨</div>
+                <span style="color: #cbd5e1; font-size: 0.9rem;">Premium</span>
+              </label>
+
+              <!-- Luxury -->
+              <label class="tier-box" style="text-align: center; padding: 1rem; background: #0b1120; border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: all 0.2s;">
+                <input type="radio" name="accommodation_tier" value="luxury" style="display: none;" onchange="toggleTier(this)">
+                <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">👑</div>
+                <span style="color: #cbd5e1; font-size: 0.9rem;">Luxury</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 2.5rem; text-align: right;">
+          <button type="button" class="btn btn--primary" onclick="nextStep(2)" style="width: 100%; padding: 1rem; font-size: 1.1rem;">Next</button>
+        </div>
+      </div>
+
+      <!-- ================= STEP 2 ================= -->
+      <div id="step-2" class="wizard-step" style="display: none;">
+        <h3 style="font-size: 1.5rem; margin-bottom: 1.5rem; color: #fff;">2. What do you love?</h3>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Select your interests so we can personalize your trip.</p>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <label style="background: #0b1120; padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color); cursor: pointer; display: flex; align-items: center; gap: 0.5rem;">
+            <input type="checkbox" name="interests" value="wildlife" style="accent-color: var(--primary); width: 20px; height: 20px;"> 🦁 Wildlife
+          </label>
+          
+          <label style="background: #0b1120; padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color); cursor: pointer; display: flex; align-items: center; gap: 0.5rem;">
+            <input type="checkbox" name="interests" value="beach" style="accent-color: var(--primary); width: 20px; height: 20px;"> 🏖️ Lake & Beach
+          </label>
+
+          <label style="background: #0b1120; padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color); cursor: pointer; display: flex; align-items: center; gap: 0.5rem;">
+            <input type="checkbox" name="interests" value="mountains" style="accent-color: var(--primary); width: 20px; height: 20px;"> ⛰️ Mountains
+          </label>
+
+          <label style="background: #0b1120; padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color); cursor: pointer; display: flex; align-items: center; gap: 0.5rem;">
+            <input type="checkbox" name="interests" value="culture" style="accent-color: var(--primary); width: 20px; height: 20px;"> 🥁 Culture
+          </label>
+          
+          <label style="background: #0b1120; padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color); cursor: pointer; display: flex; align-items: center; gap: 0.5rem;">
+            <input type="checkbox" name="interests" value="adventure" style="accent-color: var(--primary); width: 20px; height: 20px;"> 🧭 Adventure
+          </label>
+        </div>
+
+        <div style="margin-top: 2rem; display: flex; justify-content: space-between;">
+          <button type="button" class="btn btn--ghost" onclick="nextStep(1)">← Back</button>
+          <button type="button" class="btn btn--primary" onclick="nextStep(3)">Next Step →</button>
+        </div>
+      </div>
+
+      <!-- ================= STEP 3 ================= -->
+      <div id="step-3" class="wizard-step" style="display: none;">
+        <h3 style="font-size: 1.5rem; margin-bottom: 1.5rem; color: #fff;">3. Ready to go!</h3>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Click the button below to see available lodges, activities, and restaurants based on your choices.</p>
+
+        <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid var(--primary); padding: 1rem; border-radius: 8px; margin-bottom: 2rem; color: #fff; font-size: 0.9rem;">
+          <strong>Note:</strong> Your dates and guest count will be saved so you can book instantly on the next page!
+        </div>
+
+        <div style="margin-top: 2rem; display: flex; justify-content: space-between;">
+          <button type="button" class="btn btn--ghost" onclick="nextStep(2)">← Back</button>
+          <button type="submit" class="btn btn--primary" style="padding: 1rem 2rem;">Find My Trip ✨</button>
+        </div>
+      </div>
+
+    </form>
+  </div>
+</section>
+
+<!-- JAVASCRIPT -->
+<script>
+  // Wizard Logic
+  function nextStep(step) {
+    document.querySelectorAll('.wizard-step').forEach(el => el.style.display = 'none');
+    document.getElementById('step-' + step).style.display = 'block';
+
+    for (let i = 1; i <= 3; i++) {
+      let circle = document.getElementById('circle-' + i);
+      if (i <= step) {
+        circle.style.background = '#3b82f6'; 
+      } else {
+        circle.style.background = 'var(--border-color)';
+      }
+    }
+  }
+
+  // AM/PM Toggle Logic
+  function setTime(type, period) {
+    const container = document.getElementById(type + '_hour').parentElement;
+    const btns = container.querySelectorAll('.time-btn');
+    
+    btns[0].style.background = 'transparent';
+    btns[0].style.color = '#fff';
+    btns[1].style.background = 'transparent';
+    btns[1].style.color = '#fff';
+
+    const activeBtn = period === 'AM' ? btns[0] : btns[1];
+    activeBtn.style.background = 'var(--primary)';
+    activeBtn.style.color = '#000';
+  }
+
+  // Guest Counters
+  let adults = 1;
+  let children = 0;
+
+  function updateCount(type, change) {
+    if (type === 'adult') {
+      adults += change;
+      if (adults < 1) adults = 1; 
+      document.getElementById('adult-count').innerText = adults;
+    } else {
+      children += change;
+      if (children < 0) children = 0; 
+      document.getElementById('child-count').innerText = children;
+    }
+    document.getElementById('total-guests').value = adults + children;
+  }
+
+  // Toggle Timings
+  function toggleTimings() {
+    const isChecked = document.getElementById('notSureTiming').checked;
+    document.getElementById('arr_hour').disabled = isChecked;
+    document.getElementById('arr_min').disabled = isChecked;
+    document.getElementById('dep_hour').disabled = isChecked;
+    document.getElementById('dep_min').disabled = isChecked;
+  }
+
+  // Toggle Assistance Buttons + Show Accommodation Tiers
+  function toggleAssist(checkbox) {
+    const label = checkbox.parentElement;
+    const span = label.querySelector('span');
+    
+    if (checkbox.checked) {
+      label.style.background = 'var(--primary)';
+      label.style.borderColor = 'var(--primary)';
+      span.style.color = '#000';
+      span.style.fontWeight = 'bold';
+    } else {
+      label.style.background = '#0b1120';
+      label.style.borderColor = 'var(--border-color)';
+      span.style.color = '#cbd5e1';
+      span.style.fontWeight = 'normal';
+    }
+
+    // Show/Hide the Accommodation Tiers
+    if (checkbox.value === 'accommodation') {
+      const tierDiv = document.getElementById('accommodation-tiers');
+      tierDiv.style.display = checkbox.checked ? 'block' : 'none';
+      
+      // Clear selections if unchecked
+      if (!checkbox.checked) {
+        document.querySelectorAll('input[name="accommodation_tier"]').forEach(radio => radio.checked = false);
+        document.querySelectorAll('.tier-box').forEach(box => {
+          box.style.borderColor = 'var(--border-color)';
+          box.style.background = '#0b1120';
+          const txt = box.querySelector('span');
+          txt.style.color = '#cbd5e1';
+          txt.style.fontWeight = 'normal';
+        });
+      }
+    }
+  }
+
+  // Highlight the selected Tier
+  function toggleTier(radio) {
+    document.querySelectorAll('.tier-box').forEach(box => {
+      box.style.borderColor = 'var(--border-color)';
+      box.style.background = '#0b1120';
+      const txt = box.querySelector('span');
+      txt.style.color = '#cbd5e1';
+      txt.style.fontWeight = 'normal';
+    });
+    
+    if (radio.checked) {
+      const label = radio.parentElement;
+      label.style.borderColor = 'var(--primary)';
+      label.style.background = 'rgba(245, 158, 11, 0.1)';
+      const txt = label.querySelector('span');
+      txt.style.color = 'var(--primary)';
+      txt.style.fontWeight = 'bold';
+    }
+  }
+</script>
+{% endblock %}

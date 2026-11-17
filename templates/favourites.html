@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}My favourites · TourGuide Malawi{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 3rem;">
+  <div class="container">
+    <h1 style="font-family:'Playfair Display'; font-size:2.5rem;">♥ My favourites</h1>
+
+    {% if favourites %}
+      <div class="cards" style="margin-top:1.5rem;">
+        {% for fav in favourites %}
+          <a href="{% url 'destination_detail' fav.destination.slug %}" class="card">
+            <h3 style="margin-top:0;">{{ fav.destination.name }}</h3>
+            <p style="color:#9ca3af;">{{ fav.destination.description|truncatewords:15 }}</p>
+            <small>📍 {{ fav.destination.region }} · Added {{ fav.added_at|date:"M d, Y" }}</small>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:#9ca3af;">You haven't saved any destinations yet. <a href="{% url 'home' %}" style="color:#f59e0b;">Browse destinations →</a></p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

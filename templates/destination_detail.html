@@ -1,0 +1,315 @@
+{% extends 'base.html' %}
+{% block title %}{{ destination.name }} · TourGuide Malawi{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 3rem;">
+  <div class="container">
+
+    <a href="{% url 'home' %}" style="color:#f59e0b; text-decoration:none;">← Back to home</a>
+
+    <h1 style="font-size: 2.5rem; margin-top:1rem;">{{ destination.name }}</h1>
+
+    <p style="color:#94a3b8;">
+      <span style="background:#f59e0b; color:#000; padding:0.2rem 0.6rem; border-radius:4px; font-weight:bold; font-size:0.8rem;">
+        {{ destination.get_location_type_display }}
+      </span>
+      &nbsp;·&nbsp; 📍 {{ destination.region }} Malawi &nbsp;·&nbsp;
+      💰 {{ destination.get_budget_display }} &nbsp;·&nbsp;
+      ⭐ {{ destination.average_rating }}/5 ({{ reviews.count }} review{{ reviews.count|pluralize }})
+    </p>
+
+    <!-- WEATHER -->
+    {% if weather %}
+      <div style="background:#1e293b; padding:1rem 1.5rem; border-radius:12px; margin:1rem 0; display:inline-block; border: 1px solid #334155;">
+        🌤️ <strong>{{ weather.temp }}°C</strong> — {{ weather.description }} ·
+        Feels like {{ weather.feels_like }}°C · 💧 {{ weather.humidity }}% · 🌬️ {{ weather.wind }} m/s
+      </div>
+    {% endif %}
+
+    <!-- HERO IMAGE -->
+    {% if destination.image_url %}
+      <img src="{{ destination.image_url }}" alt="{{ destination.name }}" style="width:100%; max-height:450px; object-fit:cover; border-radius:12px; margin:1rem 0;">
+    {% elif destination.image %}
+      <img src="{{ destination.image.url }}" alt="{{ destination.name }}" style="width:100%; max-height:450px; object-fit:cover; border-radius:12px; margin:1rem 0;">
+    {% endif %}
+
+    <p style="font-size:1.1rem; line-height:1.7;">{{ destination.description }}</p>
+
+    <!-- PHOTO GALLERY -->
+    {% if gallery_images %}
+    <div style="margin-top: 2rem;">
+      <h3 style="font-size: 1.5rem; margin-bottom: 1rem;">📸 Photo Gallery</h3>
+      
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.5rem;">
+        {% for img in gallery_images %}
+          <div style="background: #1e293b; border: 1px solid #334155; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'">
+            
+            <img src="{{ img.image_url }}" alt="{{ img.caption }}" style="width: 100%; height: 140px; object-fit: cover; display: block;">
+            
+            <div style="padding: 0.6rem 0.5rem; background: #0f172a; border-top: 1px solid #334155; text-align: center;">
+              <p style="font-size: 0.8rem; color: #cbd5e1; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                {{ img.caption|default:"Destination Photo" }}
+              </p>
+            </div>
+            
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- FAVOURITE BUTTON -->
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'toggle_favourite' destination.slug %}" style="display:inline; margin-top:1rem;">
+        {% csrf_token %}
+        <button class="btn {% if is_favourite %}btn--primary{% else %}btn--ghost{% endif %}">
+          {% if is_favourite %}♥ Remove from favourites{% else %}♡ Save to favourites{% endif %}
+        </button>
+      </form>
+    {% endif %}
+
+    <!-- PRACTICAL INFO -->
+    <div style="background:#1e293b; padding:1.5rem; border-radius:12px; margin-top:2rem; display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:1rem; border: 1px solid #334155;">
+      <div>
+        <strong style="color:#f59e0b;">🎟️ Entry Fee</strong>
+        <p style="margin:0.2rem 0 0 0;">{% if destination.entry_fee %}MWK {{ destination.entry_fee }}{% else %}Free{% endif %}</p>
+      </div>
+      <div>
+        <strong style="color:#f59e0b;">🕒 Opening Hours</strong>
+        <p style="margin:0.2rem 0 0 0;">{{ destination.opening_hours|default:"Daylight hours" }}</p>
+      </div>
+      <div>
+        <strong style="color:#f59e0b;">☀️ Best Time to Visit</strong>
+        <p style="margin:0.2rem 0 0 0;">{{ destination.best_time_to_visit|default:"Year-round" }}</p>
+      </div>
+      {% if destination.phone or destination.website %}
+      <div>
+        <strong style="color:#f59e0b;">📞 Contact</strong>
+        <p style="margin:0.2rem 0 0 0;">
+          {% if destination.phone %}{{ destination.phone }}<br>{% endif %}
+          {% if destination.website %}<a href="{{ destination.website }}" target="_blank" style="color:#60a5fa;">Visit Website</a>{% endif %}
+        </p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- FEATURE VECTOR -->
+    <div style="margin-top:2rem;">
+      <h3>Interest profile for this destination</h3>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <span style="background:#1e293b; padding:0.4rem 1rem; border-radius:20px; border: 1px solid #334155;">🦁 Wildlife: {{ destination.wildlife }}/5</span>
+        <span style="background:#1e293b; padding:0.4rem 1rem; border-radius:20px; border: 1px solid #334155;">🏖️ Lake &amp; Beach: {{ destination.lake_beach }}/5</span>
+        <span style="background:#1e293b; padding:0.4rem 1rem; border-radius:20px; border: 1px solid #334155;">⛰️ Mountains: {{ destination.mountains }}/5</span>
+        <span style="background:#1e293b; padding:0.4rem 1rem; border-radius:20px; border: 1px solid #334155;">🥁 Culture: {{ destination.culture }}/5</span>
+        <span style="background:#1e293b; padding:0.4rem 1rem; border-radius:20px; border: 1px solid #334155;">🧭 Adventure: {{ destination.adventure }}/5</span>
+      </div>
+    </div>
+
+    <!-- MAP -->
+    {% if destination.latitude and destination.longitude %}
+      <h2 style="margin-top:3rem;">📍 Location</h2>
+      <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+      <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+      <div id="map" style="height: 420px; border-radius: 12px; margin-top: 1rem; border: 1px solid #334155;"></div>
+      <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          var lat = parseFloat("{{ destination.latitude|default:'-13.2543' }}");
+          var lon = parseFloat("{{ destination.longitude|default:'34.3015' }}");
+          if (!isNaN(lat) && !isNaN(lon)) {
+            var map = L.map('map').setView([lat, lon], 14);
+            
+            // UPDATED: ESRI Clarity with maxNativeZoom 17 to prevent grey boxes
+            var satelliteLayer = L.tileLayer('https://clarity.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+              attribution: 'Tiles &copy; Esri, Maxar', 
+              maxZoom: 20, 
+              maxNativeZoom: 17
+            }).addTo(map);
+
+            var referenceOverlay = L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Reference_Overlay/MapServer/tile/{z}/{y}/{x}', {
+              maxZoom: 20
+            }).addTo(map);
+
+            var streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+              attribution: '&copy; OpenStreetMap contributors', maxZoom: 19
+            });
+
+            var baseMaps = { "Satellite Hybrid": satelliteLayer, "Street Map": streetLayer };
+            var hybridLayer = L.layerGroup([satelliteLayer, referenceOverlay]);
+            var overlayMaps = { "Satellite Hybrid": hybridLayer };
+            L.control.layers(baseMaps, overlayMaps).addTo(map);
+            
+            L.marker([lat, lon]).addTo(map).bindPopup("<b>{{ destination.name|escapejs }}</b>").openPopup();
+          }
+        });
+      </script>
+    {% endif %}
+
+    <!-- ========================================== -->
+    <!-- ACCOMMODATION & WHATSAPP BUTTON            -->
+    <!-- ========================================== -->
+    <div style="margin-top: 4rem; border-top: 1px solid #334155; padding-top: 2rem;">
+      <h2 style="font-size: 2rem; margin-bottom: 1.5rem;">🏨 Accommodation & Lodges</h2>
+      {% if hostels %}
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+          {% for h in hostels %}
+            <div style="background: #1e293b; padding: 1.5rem; border-radius: 12px; border: 1px solid #334155; display: flex; gap: 1.5rem; flex-wrap: wrap;">
+              
+              {% if h.image_url %}
+                <img src="{{ h.image_url }}" alt="{{ h.name }}" style="width: 250px; height: 180px; object-fit: cover; border-radius: 8px;">
+              {% elif h.image %}
+                <img src="{{ h.image.url }}" alt="{{ h.name }}" style="width: 250px; height: 180px; object-fit: cover; border-radius: 8px;">
+              {% endif %}
+              
+              <div style="flex: 1; min-width: 250px;">
+                <h3 style="margin-top:0; font-size: 1.4rem;">{{ h.name }} <span style="font-size:0.9rem; color:#f59e0b;">({{ h.get_type_display }})</span></h3>
+                <p style="color:#94a3b8;">{{ h.description }}</p>
+                {% if h.amenities %}<p style="font-size: 0.85rem; color: #cbd5e1;"><strong>🛠️ Amenities:</strong> {{ h.amenities }}</p>{% endif %}
+                
+                <!-- CONTACT HOST ON WHATSAPP -->
+                {% if h.contact %}
+                  <div style="margin: 1rem 0;">
+                    <a href="https://wa.me/{{ h.contact|cut:' '|cut:'+'|cut:'-' }}?text=Hi%20{{ h.name|urlencode }},%20I%20found%20you%20on%20TourGuide%20Malawi%20and%20I%20have%20a%20question%20about%20booking." 
+                       target="_blank" 
+                       style="display: inline-flex; align-items: center; gap: 0.5rem; background: #25D366; color: white; padding: 0.5rem 1rem; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 0.9rem; transition: transform 0.2s;" 
+                       onmouseover="this.style.transform='scale(1.05)'" 
+                       onmouseout="this.style.transform='scale(1)'">
+                      <span style="font-size: 1.2rem;">💬</span> Contact Host on WhatsApp
+                    </a>
+                  </div>
+                {% endif %}
+                
+                <h4 style="margin-top:1.5rem; margin-bottom:0.5rem;">Available Rooms:</h4>
+                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                  {% for room in h.room_types.all %}
+                    <div style="display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #334155;">
+                      <div>
+                        <strong style="color: #fff;">{{ room.name }}</strong> <span style="font-size: 0.85rem; color: #94a3b8;">(Sleeps {{ room.capacity }})</span>
+                        <br><span style="color:#f59e0b; font-weight:bold;">MWK {{ room.price_per_night }} / night</span>
+                      </div>
+                      {% if user.is_authenticated %}
+                        <a href="{% url 'book_room' room.id %}" class="btn btn--primary btn--sm" style="margin-top:0;">Book Now</a>
+                      {% else %}
+                        <a href="{% url 'login' %}" class="btn btn--ghost btn--sm" style="margin-top:0;">Log in to Book</a>
+                      {% endif %}
+                    </div>
+                  {% empty %}
+                    <p style="color:#94a3b8; font-size: 0.9rem;">No rooms listed yet.</p>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="color:#94a3b8;">No accommodation listed yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- ========================================== -->
+    <!-- ACTIVITIES                                 -->
+    <!-- ========================================== -->
+    <div style="margin-top: 4rem; border-top: 1px solid #334155; padding-top: 2rem;">
+      <h2 style="font-size: 2rem; margin-bottom: 1.5rem;">🎯 Activities & Tours</h2>
+      {% if activities %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;">
+          {% for a in activities %}
+            <div style="background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 1.5rem; display: flex; flex-direction: column;">
+              <h3 style="font-size: 1.15rem; margin: 0 0 0.5rem 0; color: #fff;">{{ a.name }}</h3>
+              <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 1rem; flex: 1;">{{ a.description|default:"Experience the best this destination has to offer." }}</p>
+              <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #334155; padding-top: 1rem; margin-top: auto; font-size: 0.9rem; font-weight: 600; color: #f59e0b;">
+                <span>⏱️ {{ a.duration_hours }} hrs</span>
+                <span>{% if a.price > 0 %}MWK {{ a.price }}{% else %}Free{% endif %}</span>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="color:#94a3b8;">No activities listed yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- ========================================== -->
+    <!-- RESTAURANTS                                -->
+    <!-- ========================================== -->
+    <div style="margin-top: 4rem; border-top: 1px solid #334155; padding-top: 2rem;">
+      <h2 style="font-size: 2rem; margin-bottom: 1.5rem;">🍽️ Restaurants & Dining</h2>
+      {% if restaurants %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;">
+          {% for r in restaurants %}
+          <div style="background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 1.5rem; display: flex; flex-direction: column;">
+            <h3 style="font-size: 1.15rem; margin: 0 0 0.5rem 0; color: #fff;">{{ r.name }}</h3>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; font-weight: 600; color: #f59e0b; margin-bottom: 1rem;">
+              <span>🍴 {{ r.cuisine|default:"Local Cuisine" }}</span>
+            </div>
+            
+            {% if r.menu %}
+              <div style="border-top: 1px dashed #334155; padding-top: 1rem; margin-top: auto;">
+                <strong style="font-size: 0.8rem; color: #f59e0b; text-transform: uppercase; letter-spacing: 0.05em;">Menu</strong>
+                <p style="font-size: 0.9rem; color: #cbd5e1; margin-top: 0.5rem; white-space: pre-wrap; line-height: 1.5;">{{ r.menu }}</p>
+              </div>
+            {% else %}
+              <p style="font-size: 0.85rem; color: #94a3b8; font-style: italic; margin-top: auto; border-top: 1px dashed #334155; padding-top: 1rem;">Menu coming soon.</p>
+            {% endif %}
+          </div>
+        {% endfor %}
+        </div>
+      {% else %}
+        <p style="color:#94a3b8;">No restaurants listed yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- ========================================== -->
+    <!-- REVIEWS                                    -->
+    <!-- ========================================== -->
+    <div style="margin-top: 4rem; border-top: 1px solid #334155; padding-top: 2rem;">
+      <h2 style="font-size: 2rem; margin-bottom: 1.5rem;">⭐ Reviews</h2>
+
+      {% if user.is_authenticated %}
+        <form method="post" style="background:#1e293b; padding:1.5rem; border-radius:12px; margin:1rem 0; border: 1px solid #334155;">
+          {% csrf_token %}
+          <h3 style="margin-top:0;">Leave a review</h3>
+          {{ form.as_p }}
+          <button type="submit" class="btn btn--primary" style="margin-top:1rem;">Save review</button>
+        </form>
+      {% else %}
+        <p><a href="{% url 'login' %}" style="color:#f59e0b;">Log in</a> to leave a review.</p>
+      {% endif %}
+
+      {% for r in reviews %}
+        <div style="background:#1e293b; padding:1rem; border-radius:12px; margin-bottom:0.8rem; border: 1px solid #334155;">
+          <strong>{{ r.user.username }}</strong> — <span style="color:#f59e0b;">{{ r.rating }}★</span>
+          <p style="color:#fff; margin: 0.5rem 0;">{{ r.comment }}</p>
+          <small style="color:#94a3b8;">{{ r.created_at|date:"M d, Y" }}</small>
+        </div>
+      {% empty %}
+        <p style="color:#94a3b8;">No reviews yet. Be the first!</p>
+      {% endfor %}
+    </div>
+
+    <!-- ========================================== -->
+    <!-- YOU MIGHT ALSO LIKE                        -->
+    <!-- ========================================== -->
+    {% if related_destinations %}
+    <div style="margin-top: 4rem; border-top: 1px solid #334155; padding-top: 2rem;">
+      <h2 style="font-size: 2rem; margin-bottom: 1.5rem;">🌍 You Might Also Like</h2>
+      
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;">
+        {% for rel in related_destinations %}
+          <a href="{% url 'destination_detail' rel.slug %}" style="background: #1e293b; border: 1px solid #334155; border-radius: 12px; overflow: hidden; text-decoration: none; color: white; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+            {% if rel.image_url %}
+              <img src="{{ rel.image_url }}" alt="{{ rel.name }}" style="width: 100%; height: 160px; object-fit: cover;">
+            {% endif %}
+            <div style="padding: 1rem;">
+              <h3 style="margin: 0 0 0.5rem 0; font-size: 1.1rem;">{{ rel.name }}</h3>
+              <p style="color: #94a3b8; font-size: 0.85rem; margin: 0;">📍 {{ rel.region }} Region</p>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}

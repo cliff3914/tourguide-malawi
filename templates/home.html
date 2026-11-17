@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% block title %}Home · TourGuide Malawi{% endblock %}
+
+{% block content %}
+
+<!-- WELCOME BANNER -->
+{% if user.is_authenticated %}
+<div style="background: linear-gradient(90deg, #1e293b, #0b1120); border-bottom: 1px solid #334155; padding: 1rem 0;">
+  <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
+    <h3 style="margin: 0; font-size: 1.2rem;">👋 Welcome back, <span style="color: #f59e0b;">{{ user.username }}</span>!</h3>
+    <a href="{% url 'my_bookings' %}" class="btn btn--primary btn--sm">View My Bookings</a>
+  </div>
+</div>
+{% endif %}
+
+<!-- HERO SECTION -->
+<section class="hero" style="padding: 6rem 0; text-align: center; background: linear-gradient(rgba(11, 17, 32, 0.7), rgba(11, 17, 32, 0.9)), url('https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=1920&q=80') center/cover;">
+  <div class="container">
+    <p style="color: var(--primary); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.9rem;">Welcome to the Warm Heart of Africa</p>
+    <h1 style="font-size: 4rem; margin: 1rem 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">Find Your Perfect <em>Malawian</em> Escape.</h1>
+    <p style="color: #cbd5e1; font-size: 1.2rem; max-width: 600px; margin: 0 auto; text-shadow: 1px 1px 3px rgba(0,0,0,0.8);">
+      Tell us what you love, and we'll match you with the best lodges, safaris, and hidden gems tailored just for you.
+    </p>
+
+    <div style="margin-top: 2rem;">
+      {% if user.is_authenticated %}
+        <a href="{% url 'plan_trip' %}" class="btn btn--primary" style="font-size: 1.2rem; padding: 1rem 2.5rem; border-radius: 50px; display: inline-flex; align-items: center; gap: 0.5rem; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);">
+          ✨ Plan Your Trip Now
+        </a>
+      {% else %}
+        <a href="{% url 'register' %}" class="btn btn--primary" style="font-size: 1.2rem; padding: 1rem 2.5rem; border-radius: 50px; display: inline-flex; align-items: center; gap: 0.5rem; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);">
+          ✨ Join to Plan Your Trip
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- THE RECOMMENDER -->
+<section class="section" style="background: var(--bg-alt);">
+  <div class="container">
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <h2 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Curated Just for You</h2>
+      <p style="color: var(--text-muted);">Adjust your travel style below to discover your ideal destinations.</p>
+    </div>
+      
+      <!-- LEFT PANEL: CONTROLS -->
+      <div class="demo__panel">
+        <h3 style="margin-top:0;">Your travel profile</h3>
+
+        <div class="slider">
+          <div class="slider__head"><span>🦁 Wildlife</span><output style="color:var(--primary); font-weight:bold;">{{ user_vector.0 }}</output></div>
+          <input type="range" name="dim0" min="0" max="5" value="{{ user_vector.0 }}" style="width:100%; accent-color: var(--primary);" oninput="this.previousElementSibling.querySelector('output').value=this.value">
+        </div>
+        <div class="slider">
+          <div class="slider__head"><span>🏖️ Lake &amp; Beach</span><output style="color:var(--primary); font-weight:bold;">{{ user_vector.1 }}</output></div>
+          <input type="range" name="dim1" min="0" max="5" value="{{ user_vector.1 }}" style="width:100%; accent-color: var(--primary);" oninput="this.previousElementSibling.querySelector('output').value=this.value">
+        </div>
+        <div class="slider">
+          <div class="slider__head"><span>⛰️ Mountains</span><output style="color:var(--primary); font-weight:bold;">{{ user_vector.2 }}</output></div>
+          <input type="range" name="dim2" min="0" max="5" value="{{ user_vector.2 }}" style="width:100%; accent-color: var(--primary);" oninput="this.previousElementSibling.querySelector('output').value=this.value">
+        </div>
+        <div class="slider">
+          <div class="slider__head"><span>🥁 Culture</span><output style="color:var(--primary); font-weight:bold;">{{ user_vector.3 }}</output></div>
+          <input type="range" name="dim3" min="0" max="5" value="{{ user_vector.3 }}" style="width:100%; accent-color: var(--primary);" oninput="this.previousElementSibling.querySelector('output').value=this.value">
+        </div>
+        <div class="slider">
+          <div class="slider__head"><span>🧭 Adventure</span><output style="color:var(--primary); font-weight:bold;">{{ user_vector.4 }}</output></div>
+          <input type="range" name="dim4" min="0" max="5" value="{{ user_vector.4 }}" style="width:100%; accent-color: var(--primary);" oninput="this.previousElementSibling.querySelector('output').value=this.value">
+        </div>
+
+        <div style="margin-top: 1.5rem;">
+          <label>Budget</label>
+          <select name="budget" style="width:100%; padding:0.6rem; margin-bottom:1rem; background:var(--bg-main); color:white; border:1px solid var(--border-color); border-radius:8px;">
+            <option value="">Any</option>
+            <option value="low" {% if budget == 'low' %}selected{% endif %}>Budget</option>
+            <option value="mid" {% if budget == 'mid' %}selected{% endif %}>Mid-range</option>
+            <option value="high" {% if budget == 'high' %}selected{% endif %}>Luxury</option>
+          </select>
+
+          <label>Region</label>
+          <select name="region" style="width:100%; padding:0.6rem; margin-bottom:1rem; background:var(--bg-main); color:white; border:1px solid var(--border-color); border-radius:8px;">
+            <option value="">All Malawi</option>
+            <option value="Northern" {% if region == 'Northern' %}selected{% endif %}>Northern</option>
+            <option value="Central" {% if region == 'Central' %}selected{% endif %}>Central</option>
+            <option value="Southern" {% if region == 'Southern' %}selected{% endif %}>Southern</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--block" style="margin-top: 1rem;">Get recommendations</button>
+      </div>
+
+      <!-- RIGHT PANEL: RESULTS -->
+      <div class="demo__results">
+        <h3 style="margin-top:0;">Top matches for you</h3>
+        {% for dest, score in recommendations %}
+          <div class="result-item">
+            <div class="result-item__header">
+              <a href="{% url 'destination_detail' dest.slug %}" style="color:var(--primary); text-decoration:none;">
+                <strong>{{ dest.name }}</strong>
+              </a>
+              <span>{% widthratio score 1 100 %}% match</span>
+            </div>
+            <div class="result-item__bar">
+              <div class="result-item__bar-fill" style="width: {% widthratio score 1 100 %}%;"></div>
+            </div>
+            <p style="color:var(--text-muted); margin:0.5rem 0;">{{ dest.description|truncatewords:20 }}</p>
+            <small>📍 {{ dest.region }} · 💰 {{ dest.get_budget_display }} · ⭐ {{ dest.average_rating }}</small>
+          </div>
+        {% empty %}
+          <p>No destinations match your filters. Try relaxing them.</p>
+        {% endfor %}
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- TOP EXPERIENCES (NEW) -->
+<section class="section" style="background: var(--bg-main);">
+  <div class="container">
+    <h2 style="font-size: 2rem; margin-bottom: 1.5rem;">🎯 Top Rated Experiences</h2>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;">
+      {% for act in top_activities %}
+        <div style="background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 1.5rem; display: flex; flex-direction: column;">
+          <h3 style="font-size: 1.15rem; margin: 0 0 0.5rem 0; color: #fff;">{{ act.name }}</h3>
+          <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 1rem; flex: 1;">{{ act.description|truncatewords:15 }}</p>
+          <div style="border-top: 1px dashed #334155; padding-top: 1rem; margin-top: auto;">
+            <p style="font-size: 0.85rem; color: #cbd5e1; margin: 0;">📍 {{ act.destination.name }}</p>
+            <div style="display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 600; color: #f59e0b; margin-top: 0.5rem;">
+              <span>⏱️ {{ act.duration_hours }} hrs</span>
+              <span>{% if act.price > 0 %}MWK {{ act.price }}{% else %}Free{% endif %}</span>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <p style="color: var(--text-muted);">No experiences listed yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ALL DESTINATIONS -->
+<section class="section" style="background: var(--bg-alt);">
+  <div class="container">
+    <h2 style="font-size: 2rem;">All destinations</h2>
+    <div class="cards">
+      {% for d in destinations %}
+        <a href="{% url 'destination_detail' d.slug %}" class="card">
+          {% if d.image_url %}
+            <img src="{{ d.image_url }}" alt="{{ d.name }}">
+          {% elif d.image %}
+            <img src="{{ d.image.url }}" alt="{{ d.name }}">
+          {% else %}
+            <div style="height: 220px; background: #334155; display: flex; align-items: center; justify-content: center; color: #94a3b8;">No Image</div>
+          {% endif %}
+          <div class="card__content">
+            <h3 class="card__title">{{ d.name }}</h3>
+            <p class="card__desc">{{ d.description|truncatewords:15 }}</p>
+            <p class="card__meta"><span>📍 {{ d.region }}</span> <span>⭐ {{ d.average_rating }}</span></p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

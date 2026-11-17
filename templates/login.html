@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Login · TourGuide Malawi{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 5rem; min-height: 80vh; display: flex; align-items: center; justify-content: center;">
+  <div class="container" style="max-width: 450px;">
+    
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Welcome Back</h1>
+      <p style="color: var(--text-muted);">Log in to manage your trips and bookings.</p>
+    </div>
+
+    <form method="post" style="background: #1e293b; padding: 2.5rem; border-radius: 16px; border: 1px solid #334155; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5);">
+      {% csrf_token %}
+      
+      <div class="form-group">
+        <label style="color: #cbd5e1; display: block; margin-bottom: 0.5rem; font-weight: 500;">Username</label>
+        <input type="text" name="username" required autofocus style="width: 100%; padding: 0.8rem; background: #0b1120; border: 1px solid #334155; border-radius: 8px; color: white;">
+      </div>
+
+      <div class="form-group" style="margin-top: 1rem;">
+        <label style="color: #cbd5e1; display: block; margin-bottom: 0.5rem; font-weight: 500;">Password</label>
+        <input type="password" name="password" required style="width: 100%; padding: 0.8rem; background: #0b1120; border: 1px solid #334155; border-radius: 8px; color: white;">
+      </div>
+
+      <button type="submit" class="btn btn--primary btn--block" style="margin-top: 2rem; padding: 0.9rem; font-size: 1.1rem;">Log In</button>
+      
+      <!-- FORGOT PASSWORD LINK -->
+      <div style="text-align: center; margin-top: 1.5rem;">
+        <a href="{% url 'password_reset' %}" style="color: #94a3b8; font-size: 0.9rem; text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='#94a3b8'">
+          Forgot your password?
+        </a>
+      </div>
+
+    </form>
+
+    <p style="text-align: center; margin-top: 1.5rem; color: #94a3b8; font-size: 0.95rem;">
+      Don't have an account? <a href="{% url 'register' %}" style="color: var(--primary); font-weight: bold; text-decoration: none;">Sign up here</a>
+    </p>
+
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% block title %}Car Checkout · TourGuide Malawi{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 4rem; min-height: 80vh; display: flex; justify-content: center;">
+  <div class="container" style="max-width: 600px;">
+    
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Car Rental Checkout</h1>
+      <p style="color: var(--text-muted);">Complete your payment to confirm your <strong style="color: #fff;">{{ booking.car.name }}</strong> rental.</p>
+    </div>
+
+    <!-- Order Summary Box -->
+    <div style="background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+        <span style="color: #94a3b8;">Company:</span>
+        <strong style="color: #fff;">{{ booking.car.company_name }}</strong>
+      </div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+        <span style="color: #94a3b8;">Car:</span>
+        <strong style="color: #fff;">{{ booking.car.name }}</strong>
+      </div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+        <span style="color: #94a3b8;">Dates:</span>
+        <strong style="color: #fff;">{{ booking.pickup_date|date:"M d" }} - {{ booking.return_date|date:"M d, Y" }}</strong>
+      </div>
+      <div style="display: flex; justify-content: space-between; border-top: 1px dashed #334155; padding-top: 1rem; margin-top: 1rem;">
+        <span style="font-size: 1.2rem; font-weight: bold; color: #fff;">Total to Pay:</span>
+        <span style="font-size: 1.2rem; font-weight: bold; color: var(--primary);">MWK {{ booking.total_price|floatformat:2 }}</span>
+      </div>
+    </div>
+
+    <!-- Payment Form -->
+    <form method="post" style="background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 2rem;">
+      {% csrf_token %}
+      
+      <h3 style="margin-top: 0; margin-bottom: 1.5rem; color: #fff;">Select Payment Method</h3>
+
+      <!-- Method Selector -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;">
+        <label style="cursor: pointer;">
+          <input type="radio" name="payment_method" value="card" checked style="display: none;" class="pay-radio" onchange="togglePayment('card')">
+          <div id="box-card" class="pay-box" style="border: 2px solid var(--primary); background: rgba(245, 158, 11, 0.1); padding: 1rem; border-radius: 8px; text-align: center;">
+            💳 <br><strong style="color: #fff;">Credit Card</strong>
+          </div>
+        </label>
+        
+        <label style="cursor: pointer;">
+          <input type="radio" name="payment_method" value="mobile" style="display: none;" class="pay-radio" onchange="togglePayment('mobile')">
+          <div id="box-mobile" class="pay-box" style="border: 2px solid #334155; padding: 1rem; border-radius: 8px; text-align: center;">
+            📱 <br><strong style="color: #fff;">Mobile Money</strong>
+          </div>
+        </label>
+      </div>
+
+      <!-- CARD DETAILS -->
+      <div id="card-details" style="border-top: 1px solid #334155; padding-top: 1.5rem;">
+        <label style="color: #94a3b8; display: block; margin-bottom: 0.5rem;">Card Number</label>
+        <input type="text" placeholder="0000 0000 0000 0000" style="width: 100%; padding: 0.8rem; background: #0b1120; border: 1px solid #334155; border-radius: 8px; color: white; margin-bottom: 1rem;">
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;">
+          <div>
+            <label style="color: #94a3b8; display: block; margin-bottom: 0.5rem;">Expiry Date</label>
+            <input type="text" placeholder="MM/YY" style="width: 100%; padding: 0.8rem; background: #0b1120; border: 1px solid #334155; border-radius: 8px; color: white;">
+          </div>
+          <div>
+            <label style="color: #94a3b8; display: block; margin-bottom: 0.5rem;">CVC</label>
+            <input type="text" placeholder="123" style="width: 100%; padding: 0.8rem; background: #0b1120; border: 1px solid #334155; border-radius: 8px; color: white;">
+          </div>
+        </div>
+      </div>
+
+      <!-- MOBILE MONEY DETAILS (Hidden) -->
+      <div id="mobile-details" style="display: none; border-top: 1px solid #334155; padding-top: 1.5rem;">
+        <label style="color: #94a3b8; display: block; margin-bottom: 0.5rem;">Select Mobile Network</label>
+        <div style="display: grid; gap: 1rem; margin-bottom: 1rem;">
+          <label style="display: flex; align-items: center; gap: 1rem; background: #0b1120; padding: 1rem; border: 1px solid #334155; border-radius: 8px; cursor: pointer;">
+            <input type="radio" name="mobile_network" value="airtel" checked style="accent-color: var(--primary); width: 18px; height: 18px;">
+            <strong style="color: #fff;">Airtel Money</strong> <span style="color: #ef4444; font-size: 0.8rem;">(Red)</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 1rem; background: #0b1120; padding: 1rem; border: 1px solid #334155; border-radius: 8px; cursor: pointer;">
+            <input type="radio" name="mobile_network" value="tnm" style="accent-color: var(--primary); width: 18px; height: 18px;">
+            <strong style="color: #fff;">TNM Mpamba</strong> <span style="color: #10b981; font-size: 0.8rem;">(Green)</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 1rem; background: #0b1120; padding: 1rem; border: 1px solid #334155; border-radius: 8px; cursor: pointer;">
+            <input type="radio" name="mobile_network" value="paychangu" style="accent-color: var(--primary); width: 18px; height: 18px;">
+            <strong style="color: #fff;">PayChangu</strong> <span style="color: #60a5fa; font-size: 0.8rem;">(Online)</span>
+          </label>
+        </div>
+        <label style="color: #94a3b8; display: block; margin-bottom: 0.5rem; margin-top: 1rem;">Mobile Phone Number</label>
+        <input type="text" placeholder="e.g. 0991234567" style="width: 100%; padding: 0.8rem; background: #0b1120; border: 1px solid #334155; border-radius: 8px; color: white;">
+      </div>
+
+      <!-- TERMS & CANCELLATION POLICY -->
+      <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #334155;">
+        <label style="display: flex; align-items: flex-start; gap: 0.8rem; cursor: pointer; color: #cbd5e1; font-size: 0.9rem; line-height: 1.5;">
+          <input type="checkbox" id="terms-check" onchange="togglePayButton()" style="margin-top: 0.2rem; accent-color: var(--primary); width: 18px; height: 18px;">
+          <span>
+            I agree to the <a href="{% url 'terms' %}" target="_blank" style="color: var(--primary); text-decoration: underline;">Terms of Service</a> and acknowledge the <strong>Cancellation Policy</strong>. I understand that I must return the vehicle by the agreed date and time.
+          </span>
+        </label>
+      </div>
+
+      <!-- PAYMENT BUTTON (Disabled by default) -->
+      <button type="submit" id="pay-btn" class="btn btn--primary btn--block" style="padding: 1rem; font-size: 1.1rem; margin-top: 1.5rem; opacity: 0.5; cursor: not-allowed;" disabled>
+        Pay MWK {{ booking.total_price|floatformat:2 }}
+      </button>
+      
+      <p style="text-align: center; color: #64748b; font-size: 0.8rem; margin-top: 1rem;">🔒 Secure mock transaction</p>
+    </form>
+
+  </div>
+</section>
+
+<script>
+  function togglePayment(type) {
+    const cardBox = document.getElementById('box-card');
+    const mobileBox = document.getElementById('box-mobile');
+    const cardDetails = document.getElementById('card-details');
+    const mobileDetails = document.getElementById('mobile-details');
+
+    if (type === 'card') {
+      cardBox.style.borderColor = 'var(--primary)';
+      cardBox.style.background = 'rgba(245, 158, 11, 0.1)';
+      mobileBox.style.borderColor = '#334155';
+      mobileBox.style.background = 'transparent';
+      
+      cardDetails.style.display = 'block';
+      mobileDetails.style.display = 'none';
+    } else {
+      mobileBox.style.borderColor = 'var(--primary)';
+      mobileBox.style.background = 'rgba(245, 158, 11, 0.1)';
+      cardBox.style.borderColor = '#334155';
+      cardBox.style.background = 'transparent';
+      
+      cardDetails.style.display = 'none';
+      mobileDetails.style.display = 'block';
+    }
+  }
+
+  // Function to enable/disable the Pay button based on the checkbox
+  function togglePayButton() {
+    const checkbox = document.getElementById('terms-check');
+    const payBtn = document.getElementById('pay-btn');
+    
+    if (checkbox.checked) {
+      payBtn.disabled = false;
+      payBtn.style.opacity = '1';
+      payBtn.style.cursor = 'pointer';
+    } else {
+      payBtn.disabled = true;
+      payBtn.style.opacity = '0.5';
+      payBtn.style.cursor = 'not-allowed';
+    }
+  }
+</script>
+{% endblock %}
